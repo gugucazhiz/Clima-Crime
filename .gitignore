@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+# dados brutos grandes: não vão para o repositório (ver README para baixar)
+SIM_microdados/
+SINEP/
+saida/rn_clima_diario.csv

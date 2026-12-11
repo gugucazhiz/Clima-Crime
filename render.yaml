@@ -1,0 +1,29 @@
+# Blueprint do Render: dois serviços, a API (Python) e o site (estático).
+# No Render: New > Blueprint > escolha o repositório. Veja DEPLOY.md.
+services:
+  - type: web
+    name: obitos-clima-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /saude
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      # Domínios que podem chamar a API pelo navegador, separados por vírgula (* = qualquer um)
+      - key: ORIGENS_PERMITIDAS
+        value: "*"
+
+  - type: web
+    name: obitos-clima-site
+    runtime: static
+    rootDir: site
+    # Grava o endereço da API em config.js na hora do build
+    buildCommand: echo "window.API_URL='$API_URL';" > config.js
+    staticPublishPath: .
+    envVars:
+      # Endereço público da API. Se o Render der outro nome ao serviço, troque aqui ou no painel.
+      - key: API_URL
+        value: https://obitos-clima-api.onrender.com
