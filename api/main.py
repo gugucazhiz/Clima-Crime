@@ -110,9 +110,12 @@ FONTES_EL_NINO = [
      "previsao": "Segundo o título da reportagem, temperaturas de até 41 °C. Regiões e período não "
                  "verificados; o número “+2 °C acima da média no PI, MA e BA” não foi confirmado.",
      "verificado": False, "link": "https://oglobo.globo.com/blogs/clima-extremo/post/2026/12/inmet-emite-alerta-vermelho-de-onda-de-calor-saiba-onde-as-temperaturas-podem-chegar-a-41c.ghtml"},
-    {"fonte": "Emparn (via Novo Notícias)", "horizonte": "dez/2026–mar/2027",
-     "previsao": "Picos de até 42 °C no interior do RN. Não verificado: não está no boletim do Painel.",
-     "verificado": False, "link": None},
+    {"fonte": "Emparn, meteorologista Gilmar Bistrot (Novo Notícias, 16/11/2026)", "horizonte": "dez/2026–mar/2027",
+     "previsao": "Calor acima da média no RN de dezembro a março. No interior (Seridó, Vale do Açu, Alto Oeste, "
+                 "Chapada do Apodi), possíveis recordes de 39 a 41 °C e até 42 °C em alguns pontos, sem vários "
+                 "dias seguidos de calor extremo. No litoral e em Natal, calor acima da média com alívio das chuvas. "
+                 "Menos umidade no interior e risco de seca na estação chuvosa de fev–mai/2027. Sem números de chuva.",
+     "verificado": True, "link": "https://novonoticias.com.br/el-nino-deve-intensificar-calor-no-rn-e-temperaturas-podem-chegar-a-42c-no-interior/"},
 ]
 
 
@@ -164,7 +167,7 @@ def efeitos(response: Response):
     periodos: efeito do calor em Natal por período. tipos: por meio, local e sexo da vítima."""
     response.headers["Cache-Control"] = CACHE
     return {"rn": D["rn"]["efeitos"], "natal": D["diario"]["efeitos"],
-            "periodos": D["diario_periodos"], "tipos": D["diario_tipos"]}
+            "periodos": D["diario_periodos"], "tipos": D["diario_tipos"], "mensal": D["efeitos"]}
 
 
 @app.get("/api/resultados/municipios", tags=["resultados"], summary="Taxas por município")

@@ -139,6 +139,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .blk table th{border-bottom-color:var(--pale);color:var(--hi)}
 .lim{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:22px 36px;margin-top:24px}
 .lim p{margin-top:6px;font-size:16px}
+.fontes{margin:10px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:15px;color:var(--mut)}
 footer .t{font-family:'Anton',Impact,sans-serif;color:var(--red);font-size:40px;text-transform:uppercase;line-height:1}
 #carregando{padding:20px 0;color:var(--pale)}
@@ -150,6 +151,13 @@ footer .t{font-family:'Anton',Impact,sans-serif;color:var(--red);font-size:40px;
 .en-tab td.dn{color:var(--hi)}
 details.dk summary{color:var(--hi)}
 #el-nino .note{color:var(--pale)}
+.formula{background:#E9E9E5;border-left:4px solid var(--redd);padding:14px 18px;margin-top:12px;font-size:18px;line-height:1.7;color:var(--ink);overflow-x:auto}
+.formula p{margin:0}
+.formula var{font-style:italic;font-family:Georgia,serif}
+.formula .mut{font-size:15px}
+#rr .scroll{margin-top:14px}
+#rr tr.forte td{font-weight:600;color:var(--ink)}
+@media(max-width:600px){#rr table th:nth-child(2),#rr table td:nth-child(2){display:none}.formula{font-size:16px;padding:12px}}
 @media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}.res{order:-1}.mini{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;gap:12px;background:var(--red);color:var(--ink);font-weight:700;padding:10px 16px;margin:0 calc(-1*max(5vw,16px))}}
 @media(max-width:600px){.frow{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 4.6em;font-size:14px}.fr,.axis{grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.6em;font-size:13px}.fr .v small{display:none}.hero{grid-template-columns:minmax(0,1fr)}.cmp{text-align:left}.top .who{text-align:left}.ctl{padding:16px}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:no-preference){.big,.frow .bar i,.prow .t i{transition:all .35s ease}}
@@ -262,7 +270,7 @@ details.dk summary{color:var(--hi)}
 <details class="dk">
 <summary>O que dizem as previsões para 2026–27</summary>
 <div class="scroll"><table id="en-fontes"></table></div>
-<p class="mut" style="margin-top:8px">As linhas verificadas foram conferidas no 6º boletim do Painel El Niño (novembro de 2026). As outras vêm de reportagens que não conseguimos ler na íntegra; trate os números delas com cautela. O boletim não dá números para o Nordeste, só probabilidades de ficar acima ou abaixo da média. Por isso o cenário “Previsão 2026–27” usa suposições nossas, ajustáveis: +1 °C na máxima de todos os dias, perto do que o El Niño de 2023–24 trouxe para Natal (+0,8 °C de janeiro a março), e 30% menos chuva.</p>
+<p class="mut" style="margin-top:8px">As linhas verificadas foram conferidas no 6º boletim do Painel El Niño (novembro de 2026) e na reportagem da Novo Notícias com a Emparn. A reportagem do O Globo não pôde ser lida na íntegra; trate o número dela com cautela. O boletim não dá números para o Nordeste, só probabilidades de ficar acima ou abaixo da média. Por isso o cenário “Previsão 2026–27” usa suposições nossas, ajustáveis: +1 °C na máxima de todos os dias, perto do que o El Niño de 2023–24 trouxe para Natal (+0,8 °C de janeiro a março), e 30% menos chuva.</p>
 </details>
 </div>
 </section>
@@ -342,7 +350,21 @@ details.dk summary{color:var(--hi)}
 </div>
 <h3 style="margin-top:44px">Fontes</h3>
 <p style="margin-top:8px">Os dados desta página vêm da <a id="link-api" href="#">API do projeto</a> (documentação em /docs).</p>
-<p style="margin-top:8px">SIM/DataSUS, microdados de óbitos 2010–2025 (CID-10 X85–Y09) · Sinesp/MJSP, vítimas de CVLI · Open-Meteo (ERA5) e NASA POWER (MERRA-2) · IBGE, estimativas de população · OpenTopoData (SRTM), altitude das sedes. Dados de 2026 são preliminares e ficaram de fora.</p>
+<ul class="fontes">
+<li><b>Mortes:</b> SIM/DataSUS, microdados de óbitos do RN, 2010–2025, CID-10 X85–Y09 (<a href="https://datasus.saude.gov.br/transferencia-de-arquivos/" target="_blank" rel="noopener">transferência de arquivos do DataSUS</a>) · Sinesp/MJSP, vítimas de CVLI (BancoVDE) · painel do SIM, óbitos por agressão por mês.</li>
+<li><b>Clima:</b> <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo</a>, reanálise ERA5, por hora em Natal · <a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a> (MERRA-2), máxima, chuva e umidade por dia nos 167 municípios.</li>
+<li><b>População e lugar:</b> IBGE, estimativas de população (<a href="https://sidra.ibge.gov.br/tabela/6579" target="_blank" rel="noopener">SIDRA, tabela 6579</a>) · coordenadas das sedes (<a href="https://github.com/kelvins/municipios-brasileiros" target="_blank" rel="noopener">kelvins/municipios-brasileiros</a>) · altitude SRTM 90 m (<a href="https://www.opentopodata.org/" target="_blank" rel="noopener">OpenTopoData</a>).</li>
+<li><b>El Niño 2026–27:</b> <a href="https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/painel-el-nino-2026-2027-sexto-boletim-sobre-o-monitoramento-do-fenomeno-no-brasil-e-publicado/painel-el-nino-6-edicao.pdf" target="_blank" rel="noopener">Painel El Niño, 6º boletim, nov/2026</a> (INMET, INPE, ANA, Cemaden, SGB, Sedec, Censipam) · <a href="https://novonoticias.com.br/el-nino-deve-intensificar-calor-no-rn-e-temperaturas-podem-chegar-a-42c-no-interior/" target="_blank" rel="noopener">Novo Notícias, 16/11/2026</a>, entrevista com a Emparn · O Globo, alerta vermelho de onda de calor do INMET, dez/2026 (não verificado).</li>
+</ul>
+<p class="mut" style="margin-top:8px">Dados de 2026 são preliminares e ficaram de fora dos modelos.</p>
+</div>
+</section>
+
+<section class="band light" id="rr">
+<div class="in">
+<h2 style="color:var(--redd)">Como chegamos ao RR</h2>
+<p class="lead sub">A conta por trás do principal resultado do estudo: cada 1 °C a mais na máxima do dia vem com cerca de 3% mais mortes por agressão no Rio Grande do Norte.</p>
+<div id="rr-conteudo"><p class="mut" style="margin-top:20px">Carregando…</p></div>
 </div>
 </section>
 
@@ -354,6 +376,7 @@ details.dk summary{color:var(--hi)}
 </section>
 
 <script src="config.js"></script>
+<script src="rr.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

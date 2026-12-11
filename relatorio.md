@@ -202,7 +202,12 @@ No machine learning, a umidade piorou um pouco a previsão fora da amostra (desv
 
 - **NOAA:** não se confirmou "mais de 81% de chance de El Niño forte a muito forte em jan–mar/2027". O boletim traz 79% de muito forte (98% forte ou muito forte) para dez–fev.
 - **"+2 °C acima da média no PI, MA e BA" (INMET):** não aparece no boletim. A reportagem do O Globo sobre o alerta vermelho de onda de calor, com temperaturas de até 41 °C, não pôde ser lida na íntegra, por isso o número ficou como não verificado e deixou de ser o padrão do cenário.
-- **"Picos de até 42 °C no interior do RN" (Emparn, via Novo Notícias):** não aparece no boletim e não foi verificado.
+- **"Picos de até 42 °C no interior do RN" (Emparn):** confirmado na [reportagem da Novo Notícias](https://novonoticias.com.br/el-nino-deve-intensificar-calor-no-rn-e-temperaturas-podem-chegar-a-42c-no-interior/) de 16/11/2026.
+  - O meteorologista Gilmar Bistrot, da Emparn, prevê calor acima da média de dezembro a março.
+  - Recordes de 39 a 41 °C são possíveis no Seridó, no Vale do Açu, no Alto Oeste e na Chapada do Apodi, e 42 °C em alguns pontos. Ele ressalva que isso não significa vários dias seguidos de calor extremo.
+  - No litoral, o calor fica acima da média, com alívio das chuvas.
+  - Ele prevê menos umidade no interior e risco de seca na estação chuvosa de fevereiro a maio de 2027.
+  - A reportagem não dá números de chuva.
 
 **Resultado para Natal no cenário previsão:**
 

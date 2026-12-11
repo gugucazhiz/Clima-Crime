@@ -10,6 +10,12 @@ ROOT = sys.argv[1]
 DATA = json.load(open(os.path.join(RAIZ, "web", "data.json")))
 MODELO = json.load(open(os.path.join(RAIZ, "web", "modelo.json")))
 URL_PAGINA = "https://claude.ai/artifact/3Qe6vN5gquzMixeSHggSxs"
+sys.path.insert(0, os.path.join(RAIZ, "api"))
+from modelo import Modelo  # noqa: E402  (mesma conta da API, para o slide do El Niño)
+MO = Modelo(os.path.join(RAIZ, "web"))
+URL_PAINEL = ("https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/painel-el-nino-2026-2027-sexto-boletim-"
+              "sobre-o-monitoramento-do-fenomeno-no-brasil-e-publicado/painel-el-nino-6-edicao.pdf")
+URL_NN = "https://novonoticias.com.br/el-nino-deve-intensificar-calor-no-rn-e-temperaturas-podem-chegar-a-42c-no-interior/"
 
 
 def milhar(n):
@@ -33,10 +39,12 @@ def pnum(n, light=False):
     return f'<p class="pnum{" pnum-l" if light else ""}">{n}</p>'
 
 # ---------------------------------------------------------------- index + css
-order = ["capa", "pergunta", "dados", "fontes", "serie", "metodos", "mensal", "previsao",
-         "diario", "periodos", "horario", "rn", "destaque", "taxas", "ml", "limites", "conclusao"]
+# "serie" e "previsao" foram tirados do deck pelo grupo em 10/12/2026 (ainda são gerados, mas não entram)
+order = ["capa", "pergunta", "dados", "fontes", "metodos", "mensal",
+         "diario", "periodos", "horario", "rn", "destaque", "taxas", "ml", "elnino", "limites", "referencias", "conclusao"]
 deck = {
     "v": 5,
+    "attachments": {},
     "createdOnFiles": {"v": 1, "at": "2026-12-10T22:50:07Z"},
     "lists": "css",
     "format": {"v": 1, "shared": ["project/deck.css"]},
@@ -50,7 +58,8 @@ deck = {
         "s4": {"description": "Resultados em Natal: efeito do calor pequeno e instável entre períodos; chuva e lua sem efeito.", "start": "mensal"},
         "s6": {"description": "RN inteiro: +3% por grau, igual em cidades grandes e pequenas; o nível de violência vem do tamanho da cidade.", "start": "rn"},
         "s7": {"description": "Machine learning: o simulador da página web.", "start": "ml"},
-        "s5": {"description": "Limitações e conclusões.", "start": "limites"},
+        "s8": {"description": "El Niño 2026–27: o que dizem as previsões e o que o modelo projeta.", "start": "elnino"},
+        "s5": {"description": "Limitações, fontes e conclusões.", "start": "limites"},
     },
     "faces": {
         "anton": {"family": "Anton", "href": "https://fonts.googleapis.com/css2?family=Anton&display=swap"},
@@ -58,7 +67,11 @@ deck = {
     },
     "designSystems": [],
 }
-json.dump(deck, open(os.path.join(P, "deck.json"), "w"), ensure_ascii=False, indent=1)
+# mesmo formato que o editor de slides grava ("v" primeiro, o resto em ordem alfabética), para
+# que republicar não pareça desfazer edições feitas na página
+_d = json.loads(json.dumps(deck, sort_keys=True))
+open(os.path.join(P, "deck.json"), "w").write(
+    json.dumps({"v": _d.pop("v"), **_d}, indent=2, ensure_ascii=False) + "\n")
 
 css = f"""
 section {{ padding:128px; font-family:'Saira', Arial, sans-serif; font-weight:300; color:#D6D6D6; }}
@@ -160,7 +173,7 @@ w("dados", f"""
 <div class="row rise"><p class="idx">01</p><p class="tag">Sinesp</p><p><b>Vítimas de CVLI</b>, Ministério da Justiça: homicídio, feminicídio, latrocínio e lesão seguida de morte. Mensal, jan/2020–out/2026.</p></div>
 <div class="row rise d1"><p class="idx">02</p><p class="tag">SIM · painel</p><p><b>Óbitos por agressão</b> (CID-10 X85–Y09), DataSUS, pelo local de ocorrência. Mensal, jan/2020–jun/2026.</p></div>
 <div class="row rise d2"><p class="idx">03</p><p class="tag">SIM · microdados</p><p><b>Um registro por óbito</b>, com data, hora, local, meio e vítima. Todos os municípios do RN, 2010–2025.</p></div>
-<div class="row rise d3"><p class="idx">04</p><p class="tag">Clima</p><p><b>Open-Meteo (ERA5)</b> por hora em Natal; <b>NASA POWER</b> por dia nos 167 municípios, com a altitude de cada sede.</p></div>
+<div class="row rise d3"><p class="idx">04</p><p class="tag">Clima</p><p><b>Open-Meteo (ERA5)</b> por hora em Natal; <b>NASA POWER</b> por dia nos 167 municípios (máxima, chuva e umidade), com a altitude de cada sede.</p></div>
 <div class="row rise d3"><p class="idx">05</p><p class="tag">IBGE</p><p><b>População estimada</b> de cada município por ano, para as taxas por 100 mil habitantes.</p></div>
 </div>
 {pnum(3)}
@@ -535,6 +548,49 @@ w("ml", f"""
 <p class="note">Página com o simulador: {URL_PAGINA}</p>
 {pnum(0)}
 <aside>O modelo acerta bem o nível de cada cidade e o efeito do fim de semana. O clima melhora a previsão em só {br(val['ganho_clima_pct'], 1)}%, o mesmo recado do resto do estudo. Para o perfil, o meio e o local melhoram cerca de {round(ganho(pc['meio']['com_clima'], pc['meio']['base']))}% e {round(ganho(pc['local']['com_clima'], pc['local']['base']))}% sobre as proporções gerais, por causa da cidade; o clima não muda nada.</aside>
+</section>""")
+
+# ---------------------------------------------------------------- El Niño
+en = MO.el_nino("240810", "previsao", 1.0, 0.7)
+en_ci = MO.el_nino("Caicó", "previsao", 1.0, 0.7)
+h23 = en["el_ninos_anteriores"]["2023-24"]
+dt23 = sum(h23["delta_t"][1:]) / 3            # jan-mar
+cc = en["pelo_case_crossover"]
+def sinal(v, nd=1):
+    return ("+" if v >= 0 else "−") + br(abs(v), nd)
+w("elnino", f"""
+<section id="elnino" class="bg-black" style="padding:96px 128px 150px">
+<h2 class="rise">El Niño 2026–27</h2>
+<div style="display:flex;gap:88px;margin-top:44px">
+<div class="rows rise d1" style="width:900px;gap:30px">
+<div class="row"><p class="idx">01</p><p><b>79% de chance de El Niño muito forte</b> em dez–fev e 19% de forte. Deve durar até o outono de 2027. <span class="muted">Painel El Niño, nov/2026</span></p></div>
+<div class="row"><p class="idx">02</p><p><b>Chuva abaixo da média em áreas do Nordeste</b> e calor acima da média em quase todo o país. O boletim não dá números. <span class="muted">Painel El Niño</span></p></div>
+<div class="row"><p class="idx">03</p><p><b>Até 42 °C em pontos do interior do RN</b>; recordes de 39 a 41 °C no Seridó, Vale do Açu, Alto Oeste e Apodi. <span class="muted">Emparn, via Novo Notícias</span></p></div>
+</div>
+<div class="rise d2 ml-num" style="width:600px;display:flex;flex-direction:column;gap:30px">
+<div><p class="num-big">{sinal(en['variacao'] * 100)}%</p><p class="num-lbl">mortes em Natal de dez a mar, com +1 °C e 30% menos chuva, pelo machine learning</p></div>
+<div><p class="num-big">{sinal(cc['variacao'] * 100)}%</p><p class="num-lbl">no mesmo cenário, pela estimativa estatística (+{br((MO.dados['rn']['efeitos'][0]['rr'] - 1) * 100, 1)}% por °C)</p></div>
+<div><p class="num-big">{sinal(dt23)} °C</p><p class="num-lbl">foi o que o El Niño de 2023–24 trouxe para Natal de jan a mar; o de 2015–16 não esquentou o verão</p></div>
+</div>
+</div>
+<p class="note">Os +1 °C e −30% de chuva são suposições nossas, ajustáveis no site. A umidade não entrou no modelo: testada, não melhorou a previsão.</p>
+{pnum(0)}
+<aside>O governo federal, pelo Painel El Niño, dá 79% de chance de um El Niño muito forte neste verão, com menos chuva em áreas do Nordeste e calor acima da média. A Emparn fala em até 42 °C em pontos do interior. Como o boletim não dá números, simulamos +1 °C e 30% menos chuva. O modelo projeta {sinal(en['variacao'] * 100)}% de mortes em Natal (de {br(en['mortes_verao_normal'], 1)} para {br(en['mortes_cenario'], 1)} em quatro meses); a estimativa estatística dá {sinal(cc['variacao'] * 100)}%. Em Caicó, no interior, {sinal(en_ci['variacao'] * 100)}% e {sinal(en_ci['pelo_case_crossover']['variacao'] * 100)}%. O clima muda pouco: o nível de violência depende de outras coisas.</aside>
+</section>""")
+
+# ---------------------------------------------------------------- referencias
+w("referencias", f"""
+<section id="referencias" class="bg-light" style="padding:96px 128px 140px">
+<h2 class="rise">Fontes</h2>
+<div class="rise d1" style="display:grid;grid-template-columns:1fr 1fr;gap:28px 72px;margin-top:40px;font-size:25px;line-height:1.4">
+<div><h3>Mortes</h3><p style="margin-top:6px">SIM/DataSUS, microdados de óbitos do RN, 2010–2025 (CID-10 X85–Y09), datasus.saude.gov.br. Sinesp/MJSP, vítimas de CVLI (BancoVDE). Painel do SIM, óbitos por agressão.</p></div>
+<div><h3>Clima</h3><p style="margin-top:6px">Open-Meteo, reanálise ERA5, por hora em Natal (open-meteo.com). NASA POWER, MERRA-2: máxima, chuva e umidade por dia (power.larc.nasa.gov).</p></div>
+<div><h3>População e lugar</h3><p style="margin-top:6px">IBGE, estimativas de população, SIDRA tabela 6579. Coordenadas: kelvins/municipios-brasileiros (GitHub). Altitude: SRTM 90 m, OpenTopoData.</p></div>
+<div><h3>El Niño 2026–27</h3><p style="margin-top:6px">Painel El Niño, 6º boletim, nov/2026 (INMET, INPE, ANA, Cemaden, SGB, Sedec, Censipam), gov.br/inpe. Novo Notícias, 16/11/2026: entrevista com Gilmar Bistrot, da Emparn.</p></div>
+</div>
+<p class="note" style="color:#5E5E5E">Links completos e simulador no site do projeto: {URL_PAGINA}</p>
+{pnum(0, True)}
+<aside>Todas as fontes são públicas. Os microdados do SIM vêm do FTP do DataSUS; o clima vem de reanálises, não de estações. As previsões do El Niño foram conferidas no boletim oficial e na reportagem com a Emparn. Uma reportagem do O Globo sobre o alerta de onda de calor do INMET não pôde ser verificada e ficou de fora.</aside>
 </section>""")
 
 # ---------------------------------------------------------------- limites

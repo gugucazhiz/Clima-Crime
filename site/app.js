@@ -242,6 +242,8 @@ async function resultados() {
   const [R, E, mun, N, V] = await Promise.all(['/api/resultados/resumo', '/api/resultados/efeitos',
     '/api/resultados/municipios', '/api/resultados/natal', '/api/modelo/validacao'].map(r => api(r)));
 
+  window.montarSecaoRR($('#rr-conteudo'), {rn: E.rn, natal: E.natal, mensal: E.mensal, municipios: mun,
+    anos: (+N.fim.slice(0, 4)) - (+N.inicio.slice(0, 4)) + 1, natal_obitos: N.obitos_no_local});
   const ef = (a, g, v = 'tmax') => E.rn.find(e => e.analise === a && e.grupo === g && e.variavel === v);
   const rr = e => ({rr: e.rr, lo: e.ic95_inf, hi: e.ic95_sup});
   const t = R.calor_rn, ch = R.chuva_rn, lua = R.lua_natal;
